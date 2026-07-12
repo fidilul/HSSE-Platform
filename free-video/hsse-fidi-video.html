@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>فيديو تعريفي - منصة HSSE من فيديلول</title>
+  <style>
+    :root {
+      --bg: #071014;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-strong: rgba(255, 255, 255, 0.14);
+      --text: #f6fbfb;
+      --muted: #b5c7c5;
+      --teal: #34d399;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --line: rgba(255, 255, 255, 0.16);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(52, 211, 153, 0.18), transparent 26%),
+        radial-gradient(circle at 80% 12%, rgba(56, 189, 248, 0.14), transparent 30%),
+        linear-gradient(135deg, #071014 0%, #0d1b20 48%, #101514 100%);
+      color: var(--text);
+    }
+
+    .frame {
+      width: min(100vw, 1600px);
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      background: #071014;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.5);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 44px;
+      padding: 74px 86px;
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 700ms ease, transform 700ms ease;
+      pointer-events: none;
+    }
+
+    .scene.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .label {
+      color: var(--teal);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(48px, 5.2vw, 86px);
+      line-height: 1.08;
+      letter-spacing: 0;
+      max-width: 900px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(22px, 2vw, 34px);
+      line-height: 1.65;
+      max-width: 840px;
+    }
+
+    .visual {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+    }
+
+    .dashboard {
+      width: 100%;
+      max-width: 760px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+      padding: 24px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--teal), var(--cyan));
+      color: #052018;
+      font-weight: 900;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 15px;
+      color: var(--muted);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat, .row, .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .stat {
+      padding: 16px;
+      min-height: 112px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 34px;
+      margin-bottom: 8px;
+    }
+
+    .stat span, .row span, .small {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .rows {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.7);
+    }
+
+    .dot.amber { background: var(--amber); box-shadow: 0 0 24px rgba(251, 191, 36, 0.7); }
+    .dot.red { background: var(--red); box-shadow: 0 0 24px rgba(251, 113, 133, 0.7); }
+    .dot.cyan { background: var(--cyan); box-shadow: 0 0 24px rgba(56, 189, 248, 0.7); }
+
+    .grid-visual {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 20px;
+      min-height: 150px;
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+    }
+
+    .bar {
+      height: 12px;
+      margin: 12px 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      width: var(--w);
+      background: linear-gradient(90deg, var(--teal), var(--cyan));
+      border-radius: inherit;
+      animation: grow 1400ms ease both;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .role {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 18px;
+      min-height: 132px;
+    }
+
+    .role strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .project-map {
+      height: 430px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(52, 211, 153, 0.12), rgba(56, 189, 248, 0.08));
+      background-size: 54px 54px, 54px 54px, 100% 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .zone {
+      position: absolute;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.11);
+      padding: 14px;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .zone:nth-child(1) { top: 42px; right: 54px; width: 170px; height: 112px; }
+    .zone:nth-child(2) { top: 172px; right: 238px; width: 220px; height: 130px; }
+    .zone:nth-child(3) { bottom: 46px; left: 54px; width: 230px; height: 118px; }
+
+    .gate {
+      width: 100%;
+      max-width: 700px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .gate-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--panel-strong);
+      font-size: 28px;
+    }
+
+    .footer {
+      position: absolute;
+      right: 86px;
+      left: 86px;
+      bottom: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 16px;
+      z-index: 20;
+    }
+
+    .progress {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+
+    .progress i {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--cyan));
+      transition: width 300ms ease;
+    }
+
+    .controls {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      display: flex;
+      gap: 10px;
+      z-index: 50;
+      direction: ltr;
+    }
+
+    button {
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 10px 14px;
+      font: 600 14px "Segoe UI", sans-serif;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+
+    button:hover { background: rgba(255,255,255,0.16); }
+
+    @keyframes grow {
+      from { width: 0; }
+      to { width: var(--w); }
+    }
+
+    @media (max-width: 900px) {
+      .frame { width: 100vw; height: 100vh; aspect-ratio: auto; }
+      .scene {
+        grid-template-columns: 1fr;
+        gap: 26px;
+        padding: 42px 24px 90px;
+      }
+      h1 { font-size: 38px; }
+      p { font-size: 20px; }
+      .stats, .cards, .grid-visual { grid-template-columns: 1fr; }
+      .footer { right: 24px; left: 24px; }
+      .project-map { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame" aria-label="فيديو تعريفي لمنصة HSSE من فيديلول">
+    <section class="scene active" data-narration="في المشاريع الإنشائية، تتوزع التفاصيل بين الإدارة، السلامة، المقاولين، البوابة، والميدان. ومع كثرة التصاريح والعمالة والمعدات والمخاطر اليومية، تصبح الحاجة إلى منصة موحدة ضرورة تشغيلية.">
+      <div class="copy">
+        <div class="label">منصة HSSE من فيديلول</div>
+        <h1>إدارة أوضح للسلامة والتشغيل في مواقع العمل</h1>
+        <p>منصة موحدة تجعل بيانات الموقع لحظية، منظمة، وقابلة للمتابعة حسب دور كل مستخدم.</p>
+      </div>
+      <div class="visual">
+        <div class="dashboard">
+          <div class="topbar">
+            <div class="brand"><span class="mark">F</span> FIDILOL HSSE</div>
+            <span class="pill">Arabic / English</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><b>18</b><span>واجهات عمل نشطة</span></div>
+            <div class="stat"><b>94%</b><span>جاهزية السلامة</span></div>
+            <div class="stat"><b>3</b><span>تنبيهات حرجة</span></div>
+          </div>
+          <div class="rows">
+            <div class="row"><i class="dot"></i><strong>تصاريح العمل</strong><span>PTW</span></div>
+            <div class="row"><i class="dot amber"></i><strong>دخول وخروج الموقع</strong><span>Gate Pass</span></div>
+            <div class="row"><i class="dot red"></i><strong>المخاطر والمخالفات</strong><span>Live Alerts</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="تبدأ التجربة باختيار المشروع. قد يكون المشروع تابعاً لشركة مقاولات متعاقدة مثل راديال، أو لأي جهة تشغيل أخرى. راديال هنا مستخدم أو مقاول متعاقد، وليست الجهة المؤسسة للمنصة.">
+      <div class="copy">
+        <div class="label">اختيار المشروع</div>
+        <h1>فصل واضح بين المنصة وجهات التعاقد</h1>
+        <p>فيديلول هي المؤسسة للمنصة. أما RADIAL فتظهر كجهة مقاولات متعاقدة داخل بيئة العمل.</p>
+      </div>
+      <div class="visual">
+        <div class="project-map">
+          <div class="zone">Dar Al Sadan</div>
+          <div class="zone">RADIAL<br><span class="small">شركة مقاولات متعاقدة</span></div>
+          <div class="zone">Al Narjis Compound</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="بعد اختيار المشروع، يدخل كل مستخدم إلى لوحة مصممة حسب صلاحياته ومسؤولياته: مدير المشروع، مدير السلامة، ضابط السلامة، المقاول الفرعي، وأمن البوابة.">
+      <div class="copy">
+        <div class="label">لوحات حسب الدور</div>
+        <h1>كل فريق يرى ما يحتاجه لاتخاذ القرار</h1>
+        <p>تجربة مخصصة تقلل التشتت وتربط الإدارة والميدان في مسار واحد.</p>
+      </div>
+      <div class="visual">
+        <div class="cards">
+          <div class="role"><strong>مدير المشروع</strong><span class="small">مؤشرات الأداء، العمالة، التصاريح، المعدات والتنبيهات.</span></div>
+          <div class="role"><strong>مدير السلامة</strong><span class="small">اعتماد الطلبات، متابعة المخاطر، وتوزيع مهام السلامة.</span></div>
+          <div class="role"><strong>ضابط السلامة</strong><span class="small">رصد الملاحظات والمخالفات بالصور وتصعيد الحالات الحرجة.</span></div>
+          <div class="role"><strong>المقاول وأمن البوابة</strong><span class="small">طلبات الدخول والعمل، والتحقق من التصاريح وتسجيل الحركة.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="مدير المشروع يحصل على رؤية شاملة لمؤشرات الأداء: عدد العمال، حالة التصاريح، المخالفات المفتوحة، جاهزية السلامة، المعدات، والتنبيهات الحرجة. هذه الرؤية تساعده على اتخاذ قرارات أسرع مبنية على بيانات الموقع الحقيقية.">
+      <div class="copy">
+        <div class="label">مدير المشروع</div>
+        <h1>رؤية تنفيذية لحالة الموقع</h1>
+        <p>مؤشرات ورسوم بيانية تكشف ما يحدث الآن، وما يحتاج إلى تدخل سريع.</p>
+      </div>
+      <div class="visual">
+        <div class="dashboard">
+          <div class="topbar">
+            <div class="brand"><span class="mark">PM</span> Project Overview</div>
+            <span class="pill">Live Dashboard</span>
+          </div>
+          <div class="grid-visual">
+            <div class="panel"><h2>القوى العاملة</h2><div class="bar"><i style="--w: 78%"></i></div><span class="small">148 عامل مخطط</span></div>
+            <div class="panel"><h2>التصاريح</h2><div class="bar"><i style="--w: 64%"></i></div><span class="small">قيد الاعتماد والمراجعة</span></div>
+            <div class="panel"><h2>المخالفات</h2><div class="bar"><i style="--w: 42%"></i></div><span class="small">مفتوحة، مصححة، ومغلقة</span></div>
+            <div class="panel"><h2>المعدات</h2><div class="bar"><i style="--w: 86%"></i></div><span class="small">فحص وشهادات ومواقع</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="مدير السلامة يتابع طلبات تصاريح العمل وبطاقات الدخول، يراجع المخاطر، يعتمد أو يرفض التصاريح، ويوزع مهام التفتيش والتدريب والتوثيق، مع متابعة حالة كل مهمة حتى الإغلاق.">
+      <div class="copy">
+        <div class="label">مدير السلامة</div>
+        <h1>اعتماد، متابعة، وإغلاق</h1>
+        <p>من PTW وGate Pass إلى سجل المخاطر ومهام التفتيش، كل إجراء له حالة ومسؤول وتاريخ.</p>
+      </div>
+      <div class="visual">
+        <div class="dashboard">
+          <div class="rows">
+            <div class="row"><i class="dot amber"></i><strong>PTW - عمل على ارتفاع</strong><span>Pending</span></div>
+            <div class="row"><i class="dot"></i><strong>Gate Pass - مركبة مواد</strong><span>Approved</span></div>
+            <div class="row"><i class="dot red"></i><strong>خطر كهربائي</strong><span>Critical</span></div>
+            <div class="row"><i class="dot cyan"></i><strong>مهمة تفتيش يومية</strong><span>In progress</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="ضابط السلامة في الميدان يستطيع تسجيل الملاحظات والمخالفات بالصور، تحديد مستوى الخطورة، متابعة الإجراءات التصحيحية، وتصعيد الحالات الحرجة فوراً إلى المسؤولين.">
+      <div class="copy">
+        <div class="label">ضابط السلامة</div>
+        <h1>رصد ميداني يتحول إلى إجراء</h1>
+        <p>ملاحظات، صور، درجة خطورة، حالة تصحيح، وتنبيهات فورية للمسؤولين.</p>
+      </div>
+      <div class="visual">
+        <div class="dashboard">
+          <div class="topbar">
+            <div class="brand"><span class="mark">SO</span> Field Report</div>
+            <span class="pill">Photo Evidence</span>
+          </div>
+          <div class="rows">
+            <div class="row"><i class="dot red"></i><strong>معدات حماية شخصية ناقصة</strong><span>Open</span></div>
+            <div class="row"><i class="dot amber"></i><strong>ترتيب ونظافة الموقع</strong><span>Rectifying</span></div>
+            <div class="row"><i class="dot"></i><strong>إغلاق إجراء تصحيحي</strong><span>Closed</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="المقاول الفرعي يقدم طلبات تصاريح العمل وبطاقات الدخول، يرفع بيانات العمال والمركبات والأدوات، يحدد مناطق العمل والأنشطة، ويتابع حالة الطلب من الإرسال إلى الاعتماد.">
+      <div class="copy">
+        <div class="label">المقاول الفرعي</div>
+        <h1>طلبات منظمة بدل الإجراءات المتفرقة</h1>
+        <p>بيانات العمال، الأدوات، المركبات، مناطق العمل، ونوع النشاط في طلب واحد واضح.</p>
+      </div>
+      <div class="visual">
+        <div class="dashboard">
+          <div class="grid-visual">
+            <div class="panel"><h2>نوع النشاط</h2><span class="small">Hot Work, Lifting, Excavation</span></div>
+            <div class="panel"><h2>منطقة العمل</h2><span class="small">Zone / Villa / Block</span></div>
+            <div class="panel"><h2>العمال والمشرف</h2><span class="small">أسماء وأرقام هوية</span></div>
+            <div class="panel"><h2>صور وأدوات</h2><span class="small">توثيق قبل الاعتماد</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="أما أمن البوابة فيتحقق من التصاريح المعتمدة، يبحث برقم التصريح أو لوحة المركبة، ويسجل وقت الدخول والخروج بدقة، مما يحول حركة الموقع إلى سجل منظم وشفاف.">
+      <div class="copy">
+        <div class="label">أمن البوابة</div>
+        <h1>تحقق سريع وسجل حركة دقيق</h1>
+        <p>بحث برقم التصريح أو لوحة المركبة، ثم تسجيل الدخول والخروج في اللحظة نفسها.</p>
+      </div>
+      <div class="visual">
+        <div class="gate">
+          <div class="gate-card"><div class="icon">🚚</div><strong>Plate: 4281 KSA</strong><span class="pill">Approved</span></div>
+          <div class="gate-card"><div class="icon">🕒</div><strong>Entry time recorded</strong><span class="pill">08:12</span></div>
+          <div class="gate-card"><div class="icon">✅</div><strong>Exit completed</strong><span class="pill">17:35</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="المنصة لا تكتفي بالتصاريح فقط، بل تجمع سجل المخاطر، أنشطة العمل، إدارة المعدات، شهادات الفحص، مهام السلامة، الإشعارات، ولوحات التحليل في مسار واحد. وكل ذلك بواجهة ثنائية اللغة تدعم العربية والإنجليزية.">
+      <div class="copy">
+        <div class="label">منظومة واحدة</div>
+        <h1>المخاطر، المعدات، المهام، والتنبيهات</h1>
+        <p>كل عنصر في الموقع يتحول إلى بيانات قابلة للمتابعة والتحليل والتصعيد.</p>
+      </div>
+      <div class="visual">
+        <div class="cards">
+          <div class="role"><strong>Risk Register</strong><span class="small">وصف الخطر، الاحتمالية، الشدة، وإجراءات التخفيف.</span></div>
+          <div class="role"><strong>Equipment</strong><span class="small">الفحص، الحالة، الموقع، وشهادات الصلاحية.</span></div>
+          <div class="role"><strong>Safety Tasks</strong><span class="small">مهام يومية وأسبوعية وشهرية حسب الأولوية.</span></div>
+          <div class="role"><strong>Notifications</strong><span class="small">تنبيهات فورية حسب الدور والمشروع.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-narration="مع منصة HSSE من فيديلول، تتحول السلامة من إجراءات متفرقة إلى نظام تشغيل يومي متكامل: رؤية أوضح، استجابة أسرع، التزام أعلى، ومواقع عمل أكثر أماناً. فيديلول، حلول رقمية تجعل إدارة المشاريع والسلامة أكثر ذكاءً ووضوحاً.">
+      <div class="copy">
+        <div class="label">فيديلول</div>
+        <h1>رؤية أوضح، قرارات أسرع، ومواقع أكثر أماناً</h1>
+        <p>حلول رقمية تجعل إدارة المشاريع والسلامة أكثر ذكاءً ووضوحاً.</p>
+      </div>
+      <div class="visual">
+        <div class="dashboard">
+          <div class="topbar">
+            <div class="brand"><span class="mark">F</span> FIDILOL</div>
+            <span class="pill">HSSE Platform</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><b>1</b><span>منصة موحدة</span></div>
+            <div class="stat"><b>5</b><span>أدوار تشغيلية</span></div>
+            <div class="stat"><b>24/7</b><span>متابعة وتنبيهات</span></div>
+          </div>
+          <p>Health, Safety, Security & Environment</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span id="counter">01 / 10</span>
+      <div class="progress"><i id="progress"></i></div>
+      <span>منصة HSSE من فيديلول</span>
+    </div>
+  </main>
+
+  <div class="controls">
+    <button id="prev">Prev</button>
+    <button id="play">Play</button>
+    <button id="narrate">Narration</button>
+    <button id="next">Next</button>
+  </div>
+
+  <script>
+    const scenes = [...document.querySelectorAll(".scene")];
+    const counter = document.querySelector("#counter");
+    const progress = document.querySelector("#progress");
+    const playButton = document.querySelector("#play");
+    const narrationButton = document.querySelector("#narrate");
+    let index = 0;
+    let timer = null;
+    let narrating = false;
+    const duration = 10500;
+
+    function show(nextIndex) {
+      index = (nextIndex + scenes.length) % scenes.length;
+      scenes.forEach((scene, sceneIndex) => scene.classList.toggle("active", sceneIndex === index));
+      counter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+      progress.style.width = `${((index + 1) / scenes.length) * 100}%`;
+      if (narrating) speakCurrent();
+    }
+
+    function speakCurrent() {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(scenes[index].dataset.narration || "");
+      utterance.lang = "ar-SA";
+      utterance.rate = 0.92;
+      utterance.pitch = 1;
+      speechSynthesis.speak(utterance);
+    }
+
+    function play() {
+      clearInterval(timer);
+      timer = setInterval(() => show(index + 1), duration);
+      playButton.textContent = "Pause";
+    }
+
+    function pause() {
+      clearInterval(timer);
+      timer = null;
+      playButton.textContent = "Play";
+    }
+
+    document.querySelector("#next").addEventListener("click", () => show(index + 1));
+    document.querySelector("#prev").addEventListener("click", () => show(index - 1));
+    playButton.addEventListener("click", () => timer ? pause() : play());
+    narrationButton.addEventListener("click", () => {
+      narrating = !narrating;
+      narrationButton.textContent = narrating ? "Stop voice" : "Narration";
+      if (narrating) speakCurrent();
+      else if ("speechSynthesis" in window) speechSynthesis.cancel();
+    });
+
+    show(0);
+  </script>
+</body>
+</html>
